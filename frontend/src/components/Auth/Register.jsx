@@ -20,18 +20,28 @@ const Register = ({ toggleForm }) => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    try {
-      const response = await axios.post('http://localhost:5000/api/auth/register', formData);
-      if (response.data.auth_token) {
-        login(response.data.auth_token, response.data.industry);
-      }
-    } catch (err) {
-      setError(err.response?.data?.error || 'Registration failed. Try again.');
-    }
-  };
+  e.preventDefault();
+  setError('');
+  try {
+    const payload = {
+      facilityName: formData.owner_name,
+      location: formData.location_district,
+      emissionsCap: formData.cpcb_registration_no, 
+      industryType: formData.industry_type
+    };
 
+    const response = await axios.post('http://127.0.0.1:5000/api/auth/register', payload);
+    
+    // Check if the auth token is present, and provide a fallback string for industry if it's undefined
+    if (response.data && response.data.auth_token) {
+      const industryData = response.data.industry || formData.industry_type;
+      login(response.data.auth_token, industryData);
+    }
+  } catch (err) {
+    console.error(err);
+    setError(err.response?.data?.error || 'Registration failed. Try again.');
+  }
+};
   return (
     <div style={{ backgroundColor: '#1e293b', padding: '32px', borderRadius: '12px', width: '100%', maxWidth: '500px', border: '1px solid #334155' }}>
       <h2 style={{ color: '#fff', fontSize: '22px', marginBottom: '8px', fontWeight: 'bold' }}>CPCB Onboarding Portal</h2>
