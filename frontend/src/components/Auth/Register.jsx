@@ -1,8 +1,10 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const Register = ({ toggleForm }) => {
+  const navigate = useNavigate();
   const { login } = useContext(AuthContext);
   const [formData, setFormData] = useState({
     owner_name: '',
@@ -30,13 +32,25 @@ const Register = ({ toggleForm }) => {
       industryType: formData.industry_type
     };
 
-    const response = await axios.post('http://127.0.0.1:5000/api/auth/register', payload);
-    
-    // Check if the auth token is present, and provide a fallback string for industry if it's undefined
-    if (response.data && response.data.auth_token) {
-      const industryData = response.data.industry || formData.industry_type;
-      login(response.data.auth_token, industryData);
+    const response = await axios.post('http://127.0.0.1:5000/api/auth/register', payload, {
+    headers: {
+        'Content-Type': 'application/json'
     }
+}); 
+    
+   // --- REPLACE THIS SECTION ---
+if (response.status === 201) {
+    // Registration successful
+    const industryData = response.data.industry || formData.industry_type;
+    
+    // Call login with null token and industry data
+    login(response.data.auth_token || "no-token", industryData);
+    
+    // Optional: Log success to console or add a redirect
+    console.log("Registration successful!");
+    navigate('/dashboard');
+}
+// ---------------------------- 
   } catch (err) {
     console.error(err);
     setError(err.response?.data?.error || 'Registration failed. Try again.');
