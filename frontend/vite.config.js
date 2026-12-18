@@ -5,6 +5,13 @@ export default defineConfig({
   plugins: [react()],
   root: '.', // Yeh Vite ko batayega ki configuration isi folder me hai
   server: {
-    port: 5173
+    port: 3000,
+    proxy: {
+      '/api': 'http://localhost:5000',
+      '/socket.io': {
+        target: 'http://localhost:5000',
+        ws: true
+      }
+    }
   }
 })

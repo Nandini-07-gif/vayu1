@@ -2,6 +2,8 @@ import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../context/AuthContext';
 import axios from 'axios';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const Login = ({ toggleForm }) => {
   const { login } = useContext(AuthContext);
   const [credentials, setCredentials] = useState({ cpcb_registration_no: '', password: '' });
@@ -15,7 +17,7 @@ const Login = ({ toggleForm }) => {
     e.preventDefault();
     setError('');
     try {
-      const response = await axios.post('http://localhost:5000/api/auth/login', credentials);
+      const response = await axios.post(`${API_BASE_URL}/api/auth/login`, credentials);
       if (response.data.auth_token) {
         login(response.data.auth_token, response.data.industry);
       }

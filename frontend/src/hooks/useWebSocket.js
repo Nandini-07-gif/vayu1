@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 
-const BACKEND_WS_URL = "http://localhost:5000"; // Replace with your Flask machine's IP during network hardware testing
+const BACKEND_WS_URL = import.meta.env.VITE_API_URL || "http://localhost:5000"; // Replace with your Flask machine's IP during network hardware testing
 
 export const useWebSocket = () => {
   const [liveData, setLiveData] = useState(null);
@@ -9,7 +9,9 @@ export const useWebSocket = () => {
 
   useEffect(() => {
     // 1. Establish background link with our Flask-SocketIO instance
-    const socket = io(BACKEND_WS_URL);
+    const socket = io(BACKEND_WS_URL, {
+      transports: ['websocket', 'polling']
+    });
 
     socket.on('connect', () => {
       console.log('Successfully connected to Vayu.AI real-time telemetry stream.');

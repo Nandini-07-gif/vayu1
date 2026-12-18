@@ -3,6 +3,8 @@ import { AuthContext } from '../../context/AuthContext';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
 const Register = ({ toggleForm }) => {
   const navigate = useNavigate();
   const { login } = useContext(AuthContext);
@@ -22,40 +24,42 @@ const Register = ({ toggleForm }) => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
-  setError('');
-  try {
-    const payload = {
-      facilityName: formData.owner_name,
-      location: formData.location_district,
-      emissionsCap: formData.cpcb_registration_no, 
-      industryType: formData.industry_type
-    };
+    e.preventDefault();
+    setError('');
+    try {
+      const payload = {
+        ...formData,
+        facilityName: formData.industry_name,
+        location: formData.location_district,
+        emissionsCap: formData.cpcb_registration_no,
+        industryType: formData.industry_type
+      };
 
-    const response = await axios.post('http://127.0.0.1:5000/api/auth/register', payload, {
-    headers: {
-        'Content-Type': 'application/json'
+      const response = await axios.post(`${API_BASE_URL}/api/auth/register`, payload, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.status === 201) {
+        const industryData = response.data.industry || {
+          name: formData.industry_name,
+          cpcb_no: formData.cpcb_registration_no,
+          type: formData.industry_type
+        };
+
+        if (response.data.auth_token) {
+          login(response.data.auth_token, industryData);
+          navigate('/dashboard');
+        } else {
+          toggleForm();
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      setError(err.response?.data?.error || 'Registration failed. Try again.');
     }
-}); 
-    
-   // --- REPLACE THIS SECTION ---
-if (response.status === 201) {
-    // Registration successful
-    const industryData = response.data.industry || formData.industry_type;
-    
-    // Call login with null token and industry data
-    login(response.data.auth_token || "no-token", industryData);
-    
-    // Optional: Log success to console or add a redirect
-    console.log("Registration successful!");
-    navigate('/dashboard');
-}
-// ---------------------------- 
-  } catch (err) {
-    console.error(err);
-    setError(err.response?.data?.error || 'Registration failed. Try again.');
-  }
-};
+  };
   return (
     <div style={{ backgroundColor: '#1e293b', padding: '32px', borderRadius: '12px', width: '100%', maxWidth: '500px', border: '1px solid #334155' }}>
       <h2 style={{ color: '#fff', fontSize: '22px', marginBottom: '8px', fontWeight: 'bold' }}>CPCB Onboarding Portal</h2>
